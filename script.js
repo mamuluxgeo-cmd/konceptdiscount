@@ -27,13 +27,13 @@ let voucherKey = "";
 const voucherRow = document.createElement("div");
 voucherRow.className = "summary-row";
 voucherRow.style.cssText = "margin-top:12px;padding:16px 10px;background:#ecfdf5;border-radius:16px;border:0";
-voucherRow.innerHTML = '<span>🎁 სასაჩუქრე ვაუჩერი:</span><strong id="totalVoucher" style="color:#047857;font-size:26px">0 ₾</strong>';
+voucherRow.innerHTML = '<span>🎁 საახალწლო საჩუქარი:</span><strong id="totalVoucher" style="color:#047857;font-size:26px">0 ₾</strong>';
 totalFinalEl.closest(".summary-row").after(voucherRow);
 const totalVoucherEl = document.getElementById("totalVoucher");
 discountTypesContainer.hidden = true;
 discountTypesContainer.style.display = "none";
 document.querySelector(".discount-title").hidden = true;
-document.querySelector(".hero p").textContent = "აირჩიე პროდუქცია და გამოთვალე ფასდაკლება და სასაჩუქრე ვაუჩერი";
+document.querySelector(".hero p").textContent = "აირჩიე პროდუქცია და გამოთვალე ფასდაკლება და საახალწლო საჩუქარი";
 let cart = [];
 
 function getCachedData() {
@@ -265,7 +265,7 @@ function renderCart() {
           <div class="cart-info">
             ${formatMoney(item.price)} ₾ → ${formatMoney(finalPrice)} ₾
           </div>
-          <div class="cart-info" style="color:#047857;margin-top:5px">🎁 ვაუჩერი: ${formatMoney(voucher)} ₾
+          <div class="cart-info" style="color:#047857;margin-top:5px">🎁 საახალწლო საჩუქარი: ${formatMoney(voucher)} ₾
           </div>
         </div>
 
