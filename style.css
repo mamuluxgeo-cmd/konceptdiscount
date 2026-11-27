@@ -516,3 +516,9 @@ input { padding: 10px 12px; margin-bottom: 5px; border-radius: 14px; font-size: 
 .clear-btn { margin-top: 7px; padding: 10px; border-radius: 14px; }
 @media (max-height: 560px) { .app { padding: 5px; } .app > .card { padding: 8px; } .top-actions { margin-bottom: 4px; } .section-title { margin: 4px 0; } .summary-row { padding: 3px 0; } .summary { margin-top: 4px; padding: 5px 9px; } .clear-btn { margin-top: 4px; padding: 7px; } }
 @media (max-height: 440px) { body { height: auto; overflow-y: auto; } .app { height: auto; min-height: 100dvh; } .cart-list { max-height: 120px; min-height: 42px; } }
+
+/* Keep totals directly below the product list, without empty stretching. */
+.app > .card { flex: 0 1 auto; max-height: 100%; }
+.cart-list { flex: 0 1 auto; min-height: 0; }
+.summary { margin-top: 12px; }
+@media (max-height: 440px) { .app > .card { max-height: none; } }
