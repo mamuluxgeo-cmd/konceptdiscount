@@ -1,7 +1,7 @@
 const API = "https://script.google.com/macros/s/AKfycbyHTK1hoyDVNNSeddY5dnD8v9plarVE4AhREy_nDTFvX-YbKRgZQ02U0VuT6cxkz-utcQ/exec";
 
-const CACHE_KEY = "koncept_discount_data_cache_v1";
-const CACHE_TIME_KEY = "koncept_discount_data_cache_time_v1";
+const CACHE_KEY = "koncept_discount_data_cache_v2";
+const CACHE_TIME_KEY = "koncept_discount_data_cache_time_v2";
 const CACHE_DURATION = 30 * 1000;
 
 const priceInput = document.getElementById("price");
@@ -23,6 +23,17 @@ let appData = {
 };
 
 let selectedDiscountKey = "";
+let voucherKey = "";
+const voucherRow = document.createElement("div");
+voucherRow.className = "summary-row";
+voucherRow.style.cssText = "margin-top:12px;padding:16px 10px;background:#ecfdf5;border-radius:16px;border:0";
+voucherRow.innerHTML = '<span>🎁 სასაჩუქრე ვაუჩერი:</span><strong id="totalVoucher" style="color:#047857;font-size:26px">0 ₾</strong>';
+totalFinalEl.closest(".summary-row").after(voucherRow);
+const totalVoucherEl = document.getElementById("totalVoucher");
+discountTypesContainer.hidden = true;
+discountTypesContainer.style.display = "none";
+document.querySelector(".discount-title").hidden = true;
+document.querySelector(".hero p").textContent = "აირჩიე პროდუქცია და გამოთვალე ფასდაკლება და სასაჩუქრე ვაუჩერი";
 let cart = [];
 
 function getCachedData() {
@@ -67,7 +78,7 @@ async function loadData(forceRefresh = false) {
   const cachedData = getCachedData();
 
   if (!forceRefresh && cachedData && cachedData.success) {
-    applyData(cachedData);
+    try { applyData(cachedData); } catch (error) { clearCache(); return loadData(true); }
   }
 
   if (!forceRefresh && cachedData && cachedData.success && isCacheFresh()) {
@@ -91,8 +102,8 @@ async function loadData(forceRefresh = false) {
       throw new Error(data && data.error ? data.error : "მონაცემების წამოღება ვერ მოხერხდა");
     }
 
-    saveCache(data);
     applyData(data);
+    saveCache(data);
     setStatus("მონაცემები განახლებულია");
 
   } catch (error) {
@@ -112,12 +123,18 @@ function applyData(data) {
     products: Array.isArray(data.products) ? data.products : []
   };
 
-  if (!selectedDiscountKey && appData.discountTypes.length) {
-    selectedDiscountKey = appData.discountTypes[0].key;
+  const cash = appData.discountTypes.find(t => /ქეშად|ნაღდი/.test(t.title));
+  const voucher = appData.discountTypes.find(t => /საჩუქარი|სასაჩუქრე|ვაუჩერი/.test(t.title));
+  if (!cash || !voucher || cash.key === voucher.key) {
+    appData = {discountTypes: [], products: []};
+    selectedDiscountKey = voucherKey = "";
+    renderProducts(); renderCart(); calculateTotals();
+    throw new Error("ფასდაკლების ან ვაუჩერის სვეტი ვერ მოიძებნა");
   }
+  selectedDiscountKey = cash.key;
+  voucherKey = voucher.key;
 
   renderProducts();
-  renderDiscountTypes();
   renderCart();
   calculateTotals();
 }
@@ -239,6 +256,7 @@ function renderCart() {
     const percent = getProductDiscountPercent(product, selectedDiscountKey);
     const discountedAmount = item.price * percent / 100;
     const finalPrice = item.price - discountedAmount;
+    const voucher = Math.round(finalPrice * getProductDiscountPercent(product, voucherKey) / 100);
 
     return `
       <div class="cart-item">
@@ -246,6 +264,8 @@ function renderCart() {
           <div class="cart-product">${escapeHtml(item.productName)}</div>
           <div class="cart-info">
             ${formatMoney(item.price)} ₾ → ${formatMoney(finalPrice)} ₾
+          </div>
+          <div class="cart-info" style="color:#047857;margin-top:5px">🎁 ვაუჩერი: ${formatMoney(voucher)} ₾
           </div>
         </div>
 
@@ -265,6 +285,7 @@ function calculateTotals() {
   let totalOriginal = 0;
   let totalDiscount = 0;
   let totalFinal = 0;
+  let totalVoucher = 0;
 
   cart.forEach(item => {
     const product = findProduct(item.productName);
@@ -276,11 +297,13 @@ function calculateTotals() {
     totalOriginal += item.price;
     totalDiscount += discountedAmount;
     totalFinal += finalPrice;
+    totalVoucher += Math.round(finalPrice * getProductDiscountPercent(product, voucherKey) / 100);
   });
 
   totalOriginalEl.textContent = formatMoney(totalOriginal) + " ₾";
   totalDiscountEl.textContent = formatMoney(totalDiscount) + " ₾";
   totalFinalEl.textContent = formatMoney(totalFinal) + " ₾";
+  totalVoucherEl.textContent = formatMoney(totalVoucher) + " ₾";
 }
 
 function findProduct(productName) {
