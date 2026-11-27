@@ -487,3 +487,32 @@ input:focus {
     font-size: 26px;
   }
 }
+
+/* Compact, viewport-fitted calculator */
+.hero { display: none; }
+body { height: 100dvh; overflow: hidden; }
+.app { height: 100dvh; padding: 10px; display: flex; flex-direction: column; }
+.app > .card { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 14px; border-radius: 24px; }
+.card > :not(.cart-list) { flex-shrink: 0; }
+.top-actions { flex-direction: row; align-items: center; margin-bottom: 9px; gap: 8px; }
+.status { width: auto; flex: 1; padding: 7px 9px; }
+.small-btn { width: auto; padding: 8px 12px; }
+label { margin-bottom: 4px; font-size: 14px; }
+input { padding: 10px 12px; margin-bottom: 5px; border-radius: 14px; font-size: 16px; }
+.section-title { margin: 7px 0 5px; font-size: 13px; }
+.product-select-wrap { margin-bottom: 5px; }
+.product-select { min-height: 42px; border-radius: 14px; }
+.add-btn { margin-top: 5px; padding: 10px; border-radius: 15px; font-size: 15px; }
+.cart-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; gap: 6px; }
+.cart-item { flex-shrink: 0; padding: 8px 10px; border-radius: 14px; }
+.empty { padding: 10px; font-size: 12px; }
+.summary { margin-top: 8px; padding: 8px 12px; border-radius: 16px; }
+.summary-row { padding: 6px 0; }
+.summary-row span { font-size: 13px; }
+.summary-row strong { font-size: 17px; }
+.summary-row.final strong { font-size: 24px; }
+.summary-row:has(#totalVoucher) { margin-top: 5px !important; padding: 9px !important; }
+#totalVoucher { font-size: 23px !important; }
+.clear-btn { margin-top: 7px; padding: 10px; border-radius: 14px; }
+@media (max-height: 560px) { .app { padding: 5px; } .app > .card { padding: 8px; } .top-actions { margin-bottom: 4px; } .section-title { margin: 4px 0; } .summary-row { padding: 3px 0; } .summary { margin-top: 4px; padding: 5px 9px; } .clear-btn { margin-top: 4px; padding: 7px; } }
+@media (max-height: 440px) { body { height: auto; overflow-y: auto; } .app { height: auto; min-height: 100dvh; } .cart-list { max-height: 120px; min-height: 42px; } }
